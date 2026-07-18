@@ -1,0 +1,1339 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>General | VEXO Member</title>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    
+    <!-- Firebase SDK (ماژولار) -->
+    <script type="module">
+        // ============================================================
+        // 🔥 تنظیمات Firebase - کد خودت اینجاست
+        // ============================================================
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, updateProfile } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBxAXgKPmT9g2UcfEmGitedLouU_9-YUW4",
+            authDomain: "general-124e9.firebaseapp.com",
+            projectId: "general-124e9",
+            storageBucket: "general-124e9.firebasestorage.app",
+            messagingSenderId: "72440919572",
+            appId: "1:72440919572:web:a1d0c7ef055505a91d9901"
+        };
+
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        console.log('🔥 Firebase initialized successfully!');
+
+        // ============================================================
+        //  صادر کردن به پنجره (برای دسترسی از HTML)
+        // ============================================================
+        window.auth = auth;
+        window.db = db;
+        window.createUserWithEmailAndPassword = createUserWithEmailAndPassword;
+        window.signInWithEmailAndPassword = signInWithEmailAndPassword;
+        window.signOut = signOut;
+        window.onAuthStateChanged = onAuthStateChanged;
+        window.updateProfile = updateProfile;
+        window.doc = doc;
+        window.setDoc = setDoc;
+        window.getDoc = getDoc;
+    </script>
+
+    <style>
+        /* ===== RESET & BASE ===== */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0b0d1a;
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* ===== کهکشان ===== */
+        #galaxy-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            background: radial-gradient(ellipse at 20% 50%, #0d0f2b, #05060e);
+            overflow: hidden;
+        }
+        .star {
+            position: absolute;
+            background: #fff;
+            border-radius: 50%;
+            animation: twinkle var(--duration) infinite alternate;
+            width: var(--size);
+            height: var(--size);
+        }
+        @keyframes twinkle {
+            0% { opacity: 0.2; transform: scale(0.8); }
+            100% { opacity: 1; transform: scale(1.2); }
+        }
+        .nebula {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.3;
+            animation: nebulaDrift 20s ease-in-out infinite alternate;
+        }
+        .nebula:nth-child(1) { width: 400px; height: 400px; background: #6a3de8; top: -100px; left: -100px; }
+        .nebula:nth-child(2) { width: 500px; height: 500px; background: #e83d8c; bottom: -150px; right: -100px; animation-delay: 5s; }
+        .nebula:nth-child(3) { width: 300px; height: 300px; background: #3d8ce8; top: 50%; left: 50%; transform: translate(-50%, -50%); animation-delay: 10s; }
+        @keyframes nebulaDrift {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(40px, 30px) scale(1.2); }
+        }
+
+        /* ===== کارت اصلی ===== */
+        .card {
+            position: relative;
+            z-index: 1;
+            max-width: 900px;
+            width: 100%;
+            background: rgba(11, 13, 26, 0.75);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 40px;
+            padding: 40px 35px;
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.8), 0 0 60px rgba(106, 61, 232, 0.15);
+            transition: all 0.4s ease;
+        }
+
+        /* ===== دکمه تغییر زبان ===== */
+        .lang-switch {
+            position: absolute;
+            top: 20px;
+            left: 25px;
+            z-index: 10;
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: #fff;
+            padding: 6px 16px;
+            border-radius: 100px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .lang-switch:hover {
+            background: rgba(124, 58, 237, 0.2);
+            border-color: rgba(124, 58, 237, 0.4);
+        }
+
+        /* ===== هدر ===== */
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 30px;
+            padding-bottom: 25px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        }
+        .brand .logo {
+            font-size: 26px;
+            font-weight: 900;
+            background: linear-gradient(135deg, #a78bfa, #7c3aed, #ec4899);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .brand .vexo-badge {
+            font-size: 12px;
+            background: rgba(124, 58, 237, 0.25);
+            border: 1px solid rgba(124, 58, 237, 0.3);
+            padding: 3px 14px;
+            border-radius: 100px;
+            color: #a78bfa;
+            font-weight: 600;
+        }
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .header-btn {
+            padding: 7px 18px;
+            border-radius: 100px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.04);
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .header-btn:hover {
+            background: rgba(124, 58, 237, 0.15);
+            border-color: rgba(124, 58, 237, 0.3);
+            transform: translateY(-2px);
+        }
+        .header-btn.primary {
+            background: linear-gradient(135deg, #7c3aed, #6d28d9);
+            border-color: #7c3aed;
+            color: #fff;
+            box-shadow: 0 4px 15px rgba(124, 58, 237, 0.2);
+        }
+        .header-btn.primary:hover {
+            background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+            box-shadow: 0 6px 25px rgba(124, 58, 237, 0.35);
+        }
+        .header-btn.danger {
+            border-color: rgba(239, 68, 68, 0.3);
+            color: #f87171;
+        }
+        .header-btn.danger:hover {
+            background: rgba(239, 68, 68, 0.15);
+            border-color: #ef4444;
+        }
+        .status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.5);
+        }
+        .status .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #22c55e;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.4; transform: scale(0.8); }
+        }
+
+        /* ===== پروفایل ===== */
+        .profile {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+        .avatar-wrapper {
+            position: relative;
+            flex-shrink: 0;
+        }
+        .avatar {
+            width: 110px;
+            height: 110px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #7c3aed, #ec4899);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 44px;
+            font-weight: 900;
+            color: #fff;
+            box-shadow: 0 0 40px rgba(124, 58, 237, 0.3);
+            border: 3px solid rgba(255, 255, 255, 0.15);
+            user-select: none;
+        }
+        .avatar-ring {
+            position: absolute;
+            inset: -6px;
+            border-radius: 50%;
+            border: 2px solid transparent;
+            background: conic-gradient(from 0deg, #7c3aed, #ec4899, #7c3aed) border-box;
+            -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            animation: spinRing 6s linear infinite;
+        }
+        @keyframes spinRing {
+            to { transform: rotate(360deg); }
+        }
+        .profile-info h1 {
+            font-size: 32px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #fff, #c4b5fd);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .profile-info .title {
+            font-size: 16px;
+            color: rgba(255, 255, 255, 0.6);
+            margin-top: 4px;
+        }
+        .profile-info .vexo-member {
+            display: inline-block;
+            margin-top: 8px;
+            font-size: 13px;
+            color: #a78bfa;
+            background: rgba(124, 58, 237, 0.15);
+            padding: 3px 16px;
+            border-radius: 100px;
+            border: 1px solid rgba(124, 58, 237, 0.2);
+            font-weight: 600;
+        }
+
+        /* ===== بیوگرافی ===== */
+        .bio {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 18px;
+            padding: 20px 25px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        .bio p {
+            font-size: 15px;
+            line-height: 1.8;
+            color: rgba(255, 255, 255, 0.75);
+        }
+        .bio .highlight {
+            color: #a78bfa;
+            font-weight: 600;
+        }
+
+        /* ===== بخش‌ها ===== */
+        .section-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #fff;
+        }
+        .section-title i {
+            color: #7c3aed;
+            font-size: 20px;
+        }
+        .section-title::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(to left, rgba(124, 58, 237, 0.3), transparent);
+        }
+
+        /* ===== لیست پروژه‌ها ===== */
+        .project-single {
+            background: rgba(255, 255, 255, 0.04);
+            border-radius: 18px;
+            padding: 20px 24px;
+            border: 1px solid rgba(124, 58, 237, 0.2);
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            transition: all 0.3s ease;
+        }
+        .project-single:hover {
+            border-color: rgba(124, 58, 237, 0.4);
+            transform: translateY(-3px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
+        }
+        .project-single .icon {
+            font-size: 32px;
+            color: #a78bfa;
+            flex-shrink: 0;
+        }
+        .project-single .info h3 {
+            font-size: 17px;
+            font-weight: 700;
+        }
+        .project-single .info p {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.5);
+        }
+        .project-single .tag {
+            font-size: 11px;
+            background: rgba(124, 58, 237, 0.2);
+            padding: 2px 14px;
+            border-radius: 100px;
+            color: #a78bfa;
+            margin-right: auto;
+        }
+
+        /* ===== لیست بات‌ها ===== */
+        .bot-single {
+            background: rgba(255, 255, 255, 0.04);
+            border-radius: 14px;
+            padding: 16px 20px;
+            border: 1px solid rgba(236, 72, 153, 0.2);
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            color: inherit;
+            margin-bottom: 16px;
+        }
+        .bot-single:hover {
+            background: rgba(255, 255, 255, 0.07);
+            border-color: rgba(236, 72, 153, 0.5);
+            transform: translateX(4px) scale(1.01);
+        }
+        .bot-single .bot-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, rgba(236, 72, 153, 0.2), rgba(124, 58, 237, 0.15));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            color: #ec4899;
+            flex-shrink: 0;
+        }
+        .bot-single .bot-info h4 {
+            font-size: 15px;
+            font-weight: 700;
+        }
+        .bot-single .bot-info span {
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.4);
+        }
+        .bot-single .bot-link-icon {
+            margin-right: auto;
+            color: rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+        }
+        .bot-single:hover .bot-link-icon {
+            color: #a78bfa;
+            transform: translateX(4px);
+        }
+
+        /* ===== باکس دعوت به چنل ===== */
+        .channel-box {
+            background: linear-gradient(135deg, rgba(124, 58, 237, 0.1), rgba(236, 72, 153, 0.05));
+            border: 1px solid rgba(124, 58, 237, 0.2);
+            border-radius: 18px;
+            padding: 20px 25px;
+            margin: 30px 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 15px;
+            transition: all 0.3s ease;
+        }
+        .channel-box:hover {
+            border-color: rgba(124, 58, 237, 0.4);
+        }
+        .channel-box .channel-info {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .channel-box .channel-info i {
+            font-size: 28px;
+            color: #a78bfa;
+        }
+        .channel-box .channel-info .channel-text h3 {
+            font-size: 17px;
+            font-weight: 700;
+        }
+        .channel-box .channel-info .channel-text p {
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.5);
+        }
+        .channel-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 24px;
+            background: linear-gradient(135deg, #7c3aed, #6d28d9);
+            border: none;
+            border-radius: 100px;
+            color: #fff;
+            font-size: 14px;
+            font-weight: 700;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 20px rgba(124, 58, 237, 0.3);
+        }
+        .channel-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 35px rgba(124, 58, 237, 0.5);
+        }
+
+        /* ===== فرم لاگین / ساین‌آپ ===== */
+        .auth-section {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 20px;
+            padding: 30px;
+            margin: 20px 0 30px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+        .auth-tabs {
+            display: flex;
+            gap: 0;
+            margin-bottom: 25px;
+            border-radius: 14px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+        .auth-tab {
+            flex: 1;
+            padding: 12px;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.02);
+            border: none;
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+        .auth-tab.active {
+            background: rgba(124, 58, 237, 0.15);
+            color: #fff;
+            box-shadow: inset 0 -2px 0 #7c3aed;
+        }
+        .auth-tab:hover:not(.active) {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .auth-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+        .auth-form .full-width {
+            grid-column: 1 / -1;
+        }
+        .auth-form input {
+            width: 100%;
+            padding: 13px 16px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            color: #fff;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            outline: none;
+            font-family: inherit;
+        }
+        .auth-form input:focus {
+            border-color: rgba(124, 58, 237, 0.4);
+            background: rgba(255, 255, 255, 0.08);
+            box-shadow: 0 0 20px rgba(124, 58, 237, 0.05);
+        }
+        .auth-form input::placeholder {
+            color: rgba(255, 255, 255, 0.25);
+        }
+        .auth-submit {
+            grid-column: 1 / -1;
+            padding: 14px;
+            background: linear-gradient(135deg, #7c3aed, #6d28d9);
+            border: none;
+            border-radius: 12px;
+            color: #fff;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 20px rgba(124, 58, 237, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        .auth-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 35px rgba(124, 58, 237, 0.4);
+        }
+        .auth-submit:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .auth-message {
+            grid-column: 1 / -1;
+            text-align: center;
+            font-size: 14px;
+            padding: 8px;
+            border-radius: 10px;
+            display: none;
+        }
+        .auth-message.error {
+            display: block;
+            background: rgba(239, 68, 68, 0.1);
+            color: #f87171;
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+        .auth-message.success {
+            display: block;
+            background: rgba(34, 197, 94, 0.1);
+            color: #4ade80;
+            border: 1px solid rgba(34, 197, 94, 0.2);
+        }
+        .auth-message.info {
+            display: block;
+            background: rgba(59, 130, 246, 0.1);
+            color: #60a5fa;
+            border: 1px solid rgba(59, 130, 246, 0.2);
+        }
+
+        /* ===== پنل کاربری ===== */
+        .user-panel {
+            display: none;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 18px;
+            padding: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            margin: 20px 0;
+            text-align: center;
+        }
+        .user-panel.show {
+            display: block;
+        }
+        .user-panel .welcome {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+        .user-panel .welcome span {
+            color: #a78bfa;
+        }
+        .user-panel .user-detail {
+            color: rgba(255, 255, 255, 0.4);
+            font-size: 14px;
+        }
+        .user-panel .army-badge {
+            display: inline-block;
+            margin-top: 12px;
+            padding: 4px 20px;
+            background: rgba(236, 72, 153, 0.15);
+            border: 1px solid rgba(236, 72, 153, 0.2);
+            border-radius: 100px;
+            color: #f472b6;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        /* ===== شبکه‌های اجتماعی ===== */
+        .socials {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+        .social-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 9px 20px;
+            border-radius: 100px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            color: rgba(255, 255, 255, 0.7);
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        .social-link:hover {
+            background: rgba(124, 58, 237, 0.15);
+            border-color: rgba(124, 58, 237, 0.3);
+            color: #fff;
+            transform: translateY(-2px);
+        }
+        .social-link i { font-size: 17px; }
+
+        /* ===== فوتر ===== */
+        .footer {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .footer .copy {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.25);
+        }
+        .footer .copy strong {
+            color: rgba(255, 255, 255, 0.5);
+        }
+        .footer .powered {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.2);
+        }
+        .footer .powered span {
+            color: #a78bfa;
+            font-weight: 700;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 768px) {
+            .card { padding: 25px 18px; border-radius: 28px; }
+            .profile { flex-direction: column; text-align: center; }
+            .profile-info h1 { font-size: 26px; }
+            .auth-form { grid-template-columns: 1fr; }
+            .auth-form .full-width { grid-column: 1; }
+            .auth-submit { grid-column: 1; }
+            .header { flex-direction: column; align-items: flex-start; }
+            .header-actions { width: 100%; justify-content: flex-start; }
+            .project-single { flex-wrap: wrap; }
+            .project-single .tag { margin-right: 0; }
+            .channel-box { flex-direction: column; align-items: stretch; text-align: center; }
+            .channel-box .channel-info { flex-direction: column; }
+            .lang-switch { top: 10px; left: 10px; padding: 4px 12px; font-size: 12px; }
+            .socials { justify-content: center; }
+            .footer { flex-direction: column; text-align: center; }
+            .avatar { width: 90px; height: 90px; font-size: 36px; }
+            .bot-single { flex-wrap: wrap; }
+            .bot-single .bot-link-icon { margin-right: 0; }
+        }
+        @media (max-width: 480px) {
+            .card { padding: 18px 14px; border-radius: 20px; }
+            .profile-info h1 { font-size: 22px; }
+            .social-link { padding: 6px 14px; font-size: 12px; }
+            .header-btn { padding: 5px 12px; font-size: 12px; }
+            .auth-tab { font-size: 13px; padding: 10px; }
+        }
+
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(124, 58, 237, 0.4); border-radius: 100px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(124, 58, 237, 0.6); }
+    </style>
+</head>
+<body>
+
+    <!-- ===== کهکشان ===== -->
+    <div id="galaxy-bg">
+        <div class="nebula"></div>
+        <div class="nebula"></div>
+        <div class="nebula"></div>
+    </div>
+
+    <!-- ===== کارت اصلی ===== -->
+    <div class="card">
+
+        <!-- دکمه تغییر زبان -->
+        <button class="lang-switch" id="langToggle" onclick="window.toggleLanguage()">
+            <i class="fas fa-globe"></i>
+            <span id="langLabel">🇬🇧 EN</span>
+        </button>
+
+        <!-- هدر -->
+        <div class="header">
+            <div class="brand">
+                <span class="logo">General</span>
+                <span class="vexo-badge"><i class="fas fa-bolt" style="margin-left:6px;"></i>VEXO</span>
+            </div>
+            <div class="header-actions" id="headerActions">
+                <!-- توسط JS پر می‌شه -->
+            </div>
+        </div>
+
+        <!-- پروفایل -->
+        <div class="profile">
+            <div class="avatar-wrapper">
+                <div class="avatar">G</div>
+                <div class="avatar-ring"></div>
+            </div>
+            <div class="profile-info">
+                <h1 id="nameTitle">General</h1>
+                <div class="title" id="roleTitle">توسعه‌دهنده فول‌استک | طراح سیستم‌های هوشمند</div>
+                <div class="vexo-member" id="memberBadge">
+                    <i class="fas fa-bolt" style="margin-left:8px;"></i>
+                    <span id="memberText">ژنرال — عضوی از خانواده VEXO</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- بیوگرافی -->
+        <div class="bio">
+            <p id="bioText">
+                <span class="highlight">سلام! من General هستم.</span>
+                توسعه‌دهنده‌ای با اشتیاق به خلق ابزارهای مدرن، کاربردی و آینده‌نگر.
+                توی <span class="highlight">VEXO</span> روی پروژه‌های متنوعی کار می‌کنم.
+                اینجا خونگی‌امه — همه‌چیزی که ساختم رو می‌تونی ببینی.
+            </p>
+        </div>
+
+        <!-- ===== سایت‌هایی که ساختم ===== -->
+        <div class="section-title" id="projectsTitle">
+            <i class="fas fa-globe"></i> <span>سایت‌هایی که ساختم</span>
+        </div>
+        <div class="project-single">
+            <div class="icon"><i class="fas fa-id-card"></i></div>
+            <div class="info">
+                <h3 id="siteName">سایت معرفی General</h3>
+                <p id="siteDesc">همین صفحه‌ای که الان توی آن هستید — معرفی‌نامه‌ی رسمی و پورتال شخصی</p>
+            </div>
+            <span class="tag" id="siteTag">✨ پرچمدار</span>
+        </div>
+
+        <!-- ===== ربات‌های تلگرام ===== -->
+        <div class="section-title" id="botsTitle">
+            <i class="fab fa-telegram-plane"></i> <span>ربات‌های تلگرام</span>
+        </div>
+        <a href="https://t.me/Vexo_askbot" target="_blank" class="bot-single">
+            <div class="bot-icon"><i class="fas fa-robot"></i></div>
+            <div class="bot-info">
+                <h4 id="botName">📬 VEXO Ask Bot</h4>
+                <span id="botDesc">ثبت درخواست ساخت ربات اختصاصی</span>
+            </div>
+            <span class="bot-link-icon"><i class="fas fa-arrow-left"></i></span>
+        </a>
+
+        <!-- ===== باکس دعوت به چنل ===== -->
+        <div class="channel-box">
+            <div class="channel-info">
+                <i class="fab fa-telegram"></i>
+                <div class="channel-text">
+                    <h3 id="channelTitle">🇮🇷 کانال رسمی VEXO</h3>
+                    <p id="channelDesc">به خانواده‌ی ما بپیوندید — آخرین اخبار و پروژه‌ها</p>
+                </div>
+            </div>
+            <a href="https://t.me/vexo_company" target="_blank" class="channel-btn" id="channelBtn">
+                <i class="fab fa-telegram-plane"></i>
+                <span id="channelBtnText">عضویت در کانال</span>
+            </a>
+        </div>
+
+        <!-- ===== پنل کاربری ===== -->
+        <div class="user-panel" id="userPanel">
+            <div class="welcome">👋 خوش آمدی، <span id="displayName">کاربر</span>!</div>
+            <div class="user-detail" id="displayEmail">ایمیل: ---</div>
+            <div class="army-badge">🧑‍✈️ عضو ارتش General</div>
+        </div>
+
+        <!-- ===== فرم لاگین / ساین‌آپ ===== -->
+        <div class="auth-section" id="authSection">
+            <div class="auth-tabs">
+                <button class="auth-tab active" data-tab="login" onclick="window.switchAuthTab('login')">
+                    <i class="fas fa-sign-in-alt"></i> <span id="loginTabLabel">ورود</span>
+                </button>
+                <button class="auth-tab" data-tab="signup" onclick="window.switchAuthTab('signup')">
+                    <i class="fas fa-user-plus"></i> <span id="signupTabLabel">ثبت‌نام</span>
+                </button>
+            </div>
+
+            <!-- فرم ورود -->
+            <form class="auth-form" id="loginForm" onsubmit="window.handleLogin(event)">
+                <input type="email" id="loginEmail" placeholder="ایمیل / Email" required class="full-width" />
+                <input type="password" id="loginPassword" placeholder="رمز عبور / Password" required class="full-width" />
+                <div class="auth-message" id="loginMessage"></div>
+                <button type="submit" class="auth-submit" id="loginBtn">
+                    <i class="fas fa-sign-in-alt"></i> <span id="loginSubmitText">ورود به حساب</span>
+                </button>
+            </form>
+
+            <!-- فرم ثبت‌نام -->
+            <form class="auth-form" id="signupForm" style="display:none;" onsubmit="window.handleSignup(event)">
+                <input type="text" id="signupFullname" placeholder="نام و نام خانوادگی / Full Name" required class="full-width" />
+                <input type="email" id="signupEmail" placeholder="ایمیل / Email" required />
+                <input type="text" id="signupUsername" placeholder="نام کاربری / Username (اختیاری)" />
+                <input type="password" id="signupPassword" placeholder="رمز عبور / Password (حداقل ۶ کاراکتر)" required />
+                <input type="password" id="signupConfirm" placeholder="تکرار رمز عبور / Confirm Password" required class="full-width" />
+                <div class="auth-message" id="signupMessage"></div>
+                <button type="submit" class="auth-submit" id="signupBtn">
+                    <i class="fas fa-user-plus"></i> <span id="signupSubmitText">عضویت در ارتش General</span>
+                </button>
+            </form>
+        </div>
+
+        <!-- ===== شبکه‌های اجتماعی ===== -->
+        <div class="section-title" id="socialTitle">
+            <i class="fas fa-share-alt"></i> <span>ارتباط با من</span>
+        </div>
+        <div class="socials">
+            <a href="#" class="social-link telegram"><i class="fab fa-telegram-plane"></i> <span id="socialTelegram">تلگرام</span></a>
+            <a href="#" class="social-link github"><i class="fab fa-github"></i> <span id="socialGithub">گیت‌هاب</span></a>
+            <a href="#" class="social-link instagram"><i class="fab fa-instagram"></i> <span id="socialInstagram">اینستاگرام</span></a>
+            <a href="#" class="social-link linkedin"><i class="fab fa-linkedin-in"></i> <span id="socialLinkedin">لینکدین</span></a>
+            <a href="#" class="social-link twitter"><i class="fab fa-x-twitter"></i> <span id="socialTwitter">توییتر</span></a>
+        </div>
+
+        <!-- ===== فوتر ===== -->
+        <div class="footer">
+            <div class="copy" id="footerCopy">
+                &copy; 2026 <strong>General</strong> — تمامی حقوق محفوظ است.
+            </div>
+            <div class="powered">
+                <i class="fas fa-bolt" style="margin-left:6px; color:#7c3aed;"></i>
+                <span>VEXO</span> · عضوی از خانواده
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- ===== همه‌ی توابع جاوااسکریپت ===== -->
+    <!-- ============================================================ -->
+    <script type="module">
+        // ============================================================
+        //  وارد کردن Firebase (دوباره برای دسترسی به توابع)
+        // ============================================================
+        import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, updateProfile } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        const auth = getAuth();
+        const db = getFirestore();
+
+        // ============================================================
+        //  تولید ستاره‌ها
+        // ============================================================
+        (function createStars() {
+            const container = document.getElementById('galaxy-bg');
+            const count = 250;
+            for (let i = 0; i < count; i++) {
+                const star = document.createElement('div');
+                star.classList.add('star');
+                const size = Math.random() * 3 + 1;
+                star.style.setProperty('--size', size + 'px');
+                star.style.width = size + 'px';
+                star.style.height = size + 'px';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.setProperty('--duration', (Math.random() * 4 + 2) + 's');
+                star.style.animationDelay = (Math.random() * 5) + 's';
+                star.style.opacity = Math.random() * 0.8 + 0.2;
+                container.appendChild(star);
+            }
+        })();
+
+        // ============================================================
+        //  متغیرهای وضعیت
+        // ============================================================
+        let currentTab = 'login';
+        let lang = 'fa';
+
+        // ============================================================
+        //  توابع Firebase - ثبت‌نام
+        // ============================================================
+        window.handleSignup = async function(e) {
+            e.preventDefault();
+
+            const fullname = document.getElementById('signupFullname').value.trim();
+            const email = document.getElementById('signupEmail').value.trim();
+            const username = document.getElementById('signupUsername').value.trim();
+            const password = document.getElementById('signupPassword').value;
+            const confirm = document.getElementById('signupConfirm').value;
+            const msgEl = document.getElementById('signupMessage');
+            const btn = document.getElementById('signupBtn');
+
+            msgEl.className = 'auth-message';
+            msgEl.textContent = '';
+
+            if (!fullname || !email || !password || !confirm) {
+                msgEl.className = 'auth-message error';
+                msgEl.textContent = 'لطفاً تمام فیلدهای الزامی را پر کنید!';
+                return;
+            }
+
+            if (password.length < 6) {
+                msgEl.className = 'auth-message error';
+                msgEl.textContent = 'رمز عبور باید حداقل ۶ کاراکتر باشد!';
+                return;
+            }
+
+            if (password !== confirm) {
+                msgEl.className = 'auth-message error';
+                msgEl.textContent = 'رمز عبور و تکرار آن مطابقت ندارند!';
+                return;
+            }
+
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> در حال ثبت‌نام...';
+
+            try {
+                const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+                const user = userCredential.user;
+
+                await setDoc(doc(db, 'users', user.uid), {
+                    fullname: fullname,
+                    username: username || email.split('@')[0],
+                    email: email,
+                    role: 'عضو ارتش General',
+                    joined: new Date().toISOString(),
+                    uid: user.uid
+                });
+
+                await updateProfile(user, {
+                    displayName: fullname
+                });
+
+                msgEl.className = 'auth-message success';
+                msgEl.textContent = '✅ ثبت‌نام با موفقیت انجام شد!';
+
+                document.getElementById('signupForm').reset();
+                updateUI(user);
+
+            } catch (error) {
+                console.error('Signup Error:', error);
+                msgEl.className = 'auth-message error';
+                if (error.code === 'auth/email-already-in-use') {
+                    msgEl.textContent = 'این ایمیل قبلاً ثبت شده است!';
+                } else {
+                    msgEl.textContent = 'خطا: ' + error.message;
+                }
+            }
+
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-user-plus"></i> <span id="signupSubmitText">عضویت در ارتش General</span>';
+        };
+
+        // ============================================================
+        //  توابع Firebase - ورود
+        // ============================================================
+        window.handleLogin = async function(e) {
+            e.preventDefault();
+
+            const email = document.getElementById('loginEmail').value.trim();
+            const password = document.getElementById('loginPassword').value;
+            const msgEl = document.getElementById('loginMessage');
+            const btn = document.getElementById('loginBtn');
+
+            msgEl.className = 'auth-message';
+            msgEl.textContent = '';
+
+            if (!email || !password) {
+                msgEl.className = 'auth-message error';
+                msgEl.textContent = 'لطفاً ایمیل و رمز عبور را وارد کنید!';
+                return;
+            }
+
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> در حال ورود...';
+
+            try {
+                const userCredential = await signInWithEmailAndPassword(auth, email, password);
+                const user = userCredential.user;
+
+                msgEl.className = 'auth-message success';
+                msgEl.textContent = '✅ ورود موفق! خوش آمدی ' + (user.displayName || 'کاربر');
+
+                document.getElementById('loginForm').reset();
+
+                const docSnap = await getDoc(doc(db, 'users', user.uid));
+                if (docSnap.exists()) {
+                    updateUI(user, docSnap.data());
+                } else {
+                    updateUI(user);
+                }
+
+            } catch (error) {
+                console.error('Login Error:', error);
+                msgEl.className = 'auth-message error';
+                if (error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password') {
+                    msgEl.textContent = 'ایمیل یا رمز عبور اشتباه است!';
+                } else if (error.code === 'auth/invalid-email') {
+                    msgEl.textContent = 'فرمت ایمیل صحیح نیست!';
+                } else {
+                    msgEl.textContent = 'خطا: ' + error.message;
+                }
+            }
+
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-sign-in-alt"></i> <span id="loginSubmitText">ورود به حساب</span>';
+        };
+
+        // ============================================================
+        //  توابع Firebase - خروج
+        // ============================================================
+        window.logoutUser = async function() {
+            try {
+                await signOut(auth);
+                updateUI(null);
+            } catch (error) {
+                console.error('Logout Error:', error);
+            }
+        };
+
+        // ============================================================
+        //  بروزرسانی UI بر اساس وضعیت کاربر
+        // ============================================================
+        function updateUI(user, userData) {
+            const actions = document.getElementById('headerActions');
+            const panel = document.getElementById('userPanel');
+            const authSection = document.getElementById('authSection');
+
+            if (user) {
+                panel.classList.add('show');
+                document.getElementById('displayName').textContent = userData?.fullname || user.displayName || 'کاربر';
+                document.getElementById('displayEmail').textContent = 'ایمیل: ' + user.email;
+
+                authSection.style.display = 'none';
+
+                actions.innerHTML = `
+                    <span class="status">
+                        <span class="dot"></span>
+                        <span>${lang === 'fa' ? 'فعال' : 'Active'}</span>
+                    </span>
+                    <button class="header-btn danger" onclick="window.logoutUser()">
+                        <i class="fas fa-sign-out-alt"></i> ${lang === 'fa' ? 'خروج' : 'Logout'}
+                    </button>
+                `;
+            } else {
+                panel.classList.remove('show');
+                authSection.style.display = 'block';
+
+                actions.innerHTML = `
+                    <a href="#authSection" class="header-btn">
+                        <i class="fas fa-user-plus"></i> ${lang === 'fa' ? 'عضویت' : 'Join'}
+                    </a>
+                    <a href="#authSection" class="header-btn primary" onclick="window.switchAuthTab('login')">
+                        <i class="fas fa-sign-in-alt"></i> ${lang === 'fa' ? 'ورود' : 'Login'}
+                    </a>
+                    <span class="status">
+                        <span class="dot"></span>
+                        <span>${lang === 'fa' ? 'فعال' : 'Active'}</span>
+                    </span>
+                `;
+            }
+        }
+
+        // ============================================================
+        //  تغییر تب‌های لاگین / ساین‌آپ
+        // ============================================================
+        window.switchAuthTab = function(tab) {
+            currentTab = tab;
+            document.querySelectorAll('.auth-tab').forEach(el => el.classList.remove('active'));
+            document.querySelector(`.auth-tab[data-tab="${tab}"]`).classList.add('active');
+
+            if (tab === 'login') {
+                document.getElementById('loginForm').style.display = 'grid';
+                document.getElementById('signupForm').style.display = 'none';
+            } else {
+                document.getElementById('loginForm').style.display = 'none';
+                document.getElementById('signupForm').style.display = 'grid';
+            }
+
+            document.getElementById('loginMessage').className = 'auth-message';
+            document.getElementById('signupMessage').className = 'auth-message';
+        };
+
+        // ============================================================
+        //  نظارت بر تغییرات وضعیت احراز هویت (Persist Login)
+        // ============================================================
+        onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                try {
+                    const docSnap = await getDoc(doc(db, 'users', user.uid));
+                    if (docSnap.exists()) {
+                        updateUI(user, docSnap.data());
+                    } else {
+                        updateUI(user);
+                    }
+                } catch (error) {
+                    console.error('Error fetching user data:', error);
+                    updateUI(user);
+                }
+            } else {
+                updateUI(null);
+            }
+        });
+
+        // ============================================================
+        //  دو زبانه (فارسی/انگلیسی)
+        // ============================================================
+        const translations = {
+            fa: {
+                status: 'فعال',
+                name: 'General',
+                role: 'توسعه‌دهنده فول‌استک | طراح سیستم‌های هوشمند',
+                member: 'ژنرال — عضوی از خانواده VEXO',
+                bio: '<span class="highlight">سلام! من General هستم.</span> توسعه‌دهنده‌ای با اشتیاق به خلق ابزارهای مدرن، کاربردی و آینده‌نگر. توی <span class="highlight">VEXO</span> روی پروژه‌های متنوعی کار می‌کنم. اینجا خونگی‌امه — همه‌چیزی که ساختم رو می‌تونی ببینی.',
+                projects: 'سایت‌هایی که ساختم',
+                siteName: 'سایت معرفی General',
+                siteDesc: 'همین صفحه‌ای که الان توی آن هستید — معرفی‌نامه‌ی رسمی و پورتال شخصی',
+                siteTag: '✨ پرچمدار',
+                bots: 'ربات‌های تلگرام',
+                botName: '📬 VEXO Ask Bot',
+                botDesc: 'ثبت درخواست ساخت ربات اختصاصی',
+                channelTitle: '🇮🇷 کانال رسمی VEXO',
+                channelDesc: 'به خانواده‌ی ما بپیوندید — آخرین اخبار و پروژه‌ها',
+                channelBtn: 'عضویت در کانال',
+                social: 'ارتباط با من',
+                sTelegram: 'تلگرام',
+                sGithub: 'گیت‌هاب',
+                sInstagram: 'اینستاگرام',
+                sLinkedin: 'لینکدین',
+                sTwitter: 'توییتر',
+                footer: '&copy; 2026 <strong>General</strong> — تمامی حقوق محفوظ است.',
+                langLabel: '🇬🇧 EN',
+                loginTab: 'ورود',
+                signupTab: 'ثبت‌نام',
+                loginSubmit: 'ورود به حساب',
+                signupSubmit: 'عضویت در ارتش General',
+                loginEmail: 'ایمیل',
+                loginPassword: 'رمز عبور',
+                signupName: 'نام و نام خانوادگی',
+                signupEmail: 'ایمیل',
+                signupUsername: 'نام کاربری (اختیاری)',
+                signupPassword: 'رمز عبور (حداقل ۶ کاراکتر)',
+                signupConfirm: 'تکرار رمز عبور',
+                welcome: 'خوش آمدی',
+                memberBadge: '🧑‍✈️ عضو ارتش General',
+                logout: 'خروج'
+            },
+            en: {
+                status: 'Active',
+                name: 'General',
+                role: 'Full-Stack Developer | Smart Systems Designer',
+                member: 'General — Member of VEXO Family',
+                bio: '<span class="highlight">Hi! I\'m General.</span> A developer passionate about creating modern, practical, and futuristic tools. At <span class="highlight">VEXO</span>, I work on diverse projects. This is my home — everything I\'ve built is right here.',
+                projects: 'Websites I\'ve Built',
+                siteName: 'General\'s Intro Site',
+                siteDesc: 'The page you\'re on right now — official intro and personal portal',
+                siteTag: '✨ Flagship',
+                bots: 'Telegram Bots',
+                botName: '📬 VEXO Ask Bot',
+                botDesc: 'Submit a request for a custom bot',
+                channelTitle: '🇬🇧 VEXO Official Channel',
+                channelDesc: 'Join our family — latest news and projects',
+                channelBtn: 'Join Channel',
+                social: 'Connect with Me',
+                sTelegram: 'Telegram',
+                sGithub: 'GitHub',
+                sInstagram: 'Instagram',
+                sLinkedin: 'LinkedIn',
+                sTwitter: 'Twitter',
+                footer: '&copy; 2026 <strong>General</strong> — All Rights Reserved.',
+                langLabel: '🇮🇷 FA',
+                loginTab: 'Login',
+                signupTab: 'Sign Up',
+                loginSubmit: 'Login',
+                signupSubmit: 'Join General Army',
+                loginEmail: 'Email',
+                loginPassword: 'Password',
+                signupName: 'Full Name',
+                signupEmail: 'Email',
+                signupUsername: 'Username (Optional)',
+                signupPassword: 'Password (min 6 chars)',
+                signupConfirm: 'Confirm Password',
+                welcome: 'Welcome',
+                memberBadge: '🧑‍✈️ General Army Member',
+                logout: 'Logout'
+            }
+        };
+
+        window.toggleLanguage = function() {
+            lang = (lang === 'fa') ? 'en' : 'fa';
+            applyLanguage(lang);
+        };
+
+        function applyLanguage(lang) {
+            const t = translations[lang];
+
+            document.getElementById('nameTitle').textContent = t.name;
+            document.getElementById('roleTitle').textContent = t.role;
+            document.getElementById('memberText').textContent = t.member;
+            document.getElementById('bioText').innerHTML = t.bio;
+            document.querySelector('#projectsTitle span').textContent = t.projects;
+            document.getElementById('siteName').textContent = t.siteName;
+            document.getElementById('siteDesc').textContent = t.siteDesc;
+            document.getElementById('siteTag').textContent = t.siteTag;
+            document.querySelector('#botsTitle span').textContent = t.bots;
+            document.getElementById('botName').textContent = t.botName;
+            document.getElementById('botDesc').textContent = t.botDesc;
+            document.getElementById('channelTitle').textContent = t.channelTitle;
+            document.getElementById('channelDesc').textContent = t.channelDesc;
+            document.getElementById('channelBtnText').textContent = t.channelBtn;
+            document.querySelector('#socialTitle span').textContent = t.social;
+            document.getElementById('socialTelegram').textContent = t.sTelegram;
+            document.getElementById('socialGithub').textContent = t.sGithub;
+            document.getElementById('socialInstagram').textContent = t.sInstagram;
+            document.getElementById('socialLinkedin').textContent = t.sLinkedin;
+            document.getElementById('socialTwitter').textContent = t.sTwitter;
+            document.getElementById('footerCopy').innerHTML = t.footer;
+            document.getElementById('langLabel').textContent = t.langLabel;
+            document.getElementById('loginTabLabel').textContent = t.loginTab;
+            document.getElementById('signupTabLabel').textContent = t.signupTab;
+            document.getElementById('loginSubmitText').textContent = t.loginSubmit;
+            document.getElementById('signupSubmitText').textContent = t.signupSubmit;
+            document.getElementById('loginEmail').placeholder = t.loginEmail;
+            document.getElementById('loginPassword').placeholder = t.loginPassword;
+            document.getElementById('signupFullname').placeholder = t.signupName;
+            document.getElementById('signupEmail').placeholder = t.signupEmail;
+            document.getElementById('signupUsername').placeholder = t.signupUsername;
+            document.getElementById('signupPassword').placeholder = t.signupPassword;
+            document.getElementById('signupConfirm').placeholder = t.signupConfirm;
+            document.querySelector('.welcome').innerHTML = `👋 ${t.welcome}، <span id="displayName">کاربر</span>!`;
+            document.querySelector('.army-badge').textContent = t.memberBadge;
+
+            const card = document.querySelector('.card');
+            if (lang === 'en') {
+                document.documentElement.dir = 'ltr';
+                document.documentElement.lang = 'en';
+                card.style.textAlign = 'left';
+            } else {
+                document.documentElement.dir = 'rtl';
+                document.documentElement.lang = 'fa';
+                card.style.textAlign = 'right';
+            }
+
+            // بروزرسانی دکمه‌های هدر
+            const user = auth.currentUser;
+            const actions = document.getElementById('headerActions');
+            if (user) {
+                actions.innerHTML = `
+                    <span class="status">
+                        <span class="dot"></span>
+                        <span>${t.status}</span>
+                    </span>
+                    <button class="header-btn danger" onclick="window.logoutUser()">
+                        <i class="fas fa-sign-out-alt"></i> ${t.logout}
+                    </button>
+                `;
+            } else {
+                actions.innerHTML = `
+                    <a href="#authSection" class="header-btn">
+                        <i class="fas fa-user-plus"></i> ${t.signupTab}
+                    </a>
+                    <a href="#authSection" class="header-btn primary" onclick="window.switchAuthTab('login')">
+                        <i class="fas fa-sign-in-alt"></i> ${t.loginTab}
+                    </a>
+                    <span class="status">
+                        <span class="dot"></span>
+                        <span>${t.status}</span>
+                    </span>
+                `;
+            }
+        }
+
+        // ============================================================
+        //  مقداردهی اولیه
+        // ============================================================
+
+        window.switchAuthTab('login');
+        applyLanguage('fa');
+
+        console.log('🚀 VEXO General Army website loaded successfully!');
+        console.log('📧 Users can now sign up and log in using Firebase.');
+        console.log('🔥 Firebase project: general-124e9');
+    </script>
+</body>
+</html>
